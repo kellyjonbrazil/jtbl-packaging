@@ -303,6 +303,8 @@ def write_wxs(stage_dir, version, out):
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--version', required=True, help='jtbl version being built')
+    p.add_argument('--optimize', type=int, choices=(1, 2), default=2,
+                   help='bytecode optimization level, passed to build.py (default: 2)')
     p.add_argument('--python', required=True, type=Path,
                    help='unpacked Windows CPython (python-build-standalone install_only)')
     p.add_argument('--mingw', required=True, type=Path, help='unpacked llvm-mingw toolchain')
@@ -322,7 +324,8 @@ def main():
     # build to build, as in build-binary.sh.
     run([sys.executable, '-I', '-X', f"pycache_prefix={build / 'pycache'}",
          HERE / 'build.py', '--core', core, '--source', args.site.resolve(),
-         '--stdlib', python / 'Lib', '--run', RUN, '--output', exe, '--work', build / 'work'])
+         '--stdlib', python / 'Lib', '--optimize', args.optimize, '--run', RUN,
+         '--output', exe, '--work', build / 'work'])
     check_exe_imports(exe, dll)
 
     # 3. + 4. the files beside it, and the zip
