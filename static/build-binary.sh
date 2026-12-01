@@ -13,14 +13,19 @@
 # the same files the pyoxidizer build scripts produce.
 #
 # Optional environment variables:
-#   JC_DIST          output folder (default: $HOME/dist)
-#   JC_STATIC_CACHE  where downloads are unpacked (default: $HOME/.cache/jc-static)
-#   JC_SITE_DIR      folder with jtbl and its dependencies already installed;
-#                    skips the pip step (offline builds, unreleased versions)
-#   JC_CORE_ARCHIVE  Linux only: a core archive made by build-core.sh on
-#                    another machine, if it is not in the cache folder
-#   JC_MAX_GLIBC     Linux only: fail if the binary needs a newer glibc than
-#                    this (default: 2.35, "any" to accept whatever results)
+#   JTBL_DIST                   output folder (default: $HOME/dist)
+#   STATIC_PYTHON_CACHE         where downloads are unpacked, shared with the
+#                               other projects built this way (default:
+#                               $HOME/.cache/static-python)
+#   JTBL_SITE_DIR               folder with jtbl and its dependencies already
+#                               installed; skips the pip step (offline builds,
+#                               unreleased versions)
+#   STATIC_PYTHON_CORE_ARCHIVE  Linux only: a core archive made by
+#                               build-core.sh on another machine, if it is not
+#                               in the cache folder
+#   JTBL_MAX_GLIBC              Linux only: fail if the binary needs a newer
+#                               glibc than this (default: 2.35, "any" to
+#                               accept whatever results)
 
 set -euo pipefail
 
@@ -34,7 +39,7 @@ VERSION=$1
 
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-DIST=${JC_DIST:-$HOME/dist}
+DIST=${JTBL_DIST:-$HOME/dist}
 # One folder per target, so builds for different targets can run at once.
 BUILD=$HERE/build/$TRIPLE
 
@@ -53,7 +58,7 @@ if [[ $OS == linux ]]; then
     fi
     # Check again: another build may have made it while this one waited.
     if [[ ! -e $CORE/core.json ]]; then
-        ARCHIVE=${JC_CORE_ARCHIVE:-$CACHE/jc-$CORE_NAME.tar.gz}
+        ARCHIVE=${STATIC_PYTHON_CORE_ARCHIVE:-$CACHE/static-python-$CORE_NAME.tar.gz}
         if [[ -e $ARCHIVE ]]; then
             echo "Unpacking $ARCHIVE"
             UNPACK=$CACHE/$CORE_NAME.unpack
@@ -65,10 +70,10 @@ if [[ $OS == linux ]]; then
                 "build it again with build-core.sh from this checkout."
             mv "$UNPACK/$CORE_NAME" "$CORE"
             rm -rf "$UNPACK"
-        elif [[ ${JC_CORE_ARCHIVE:-} != "" ]]; then
-            fail "JC_CORE_ARCHIVE is set but $ARCHIVE does not exist"
+        elif [[ ${STATIC_PYTHON_CORE_ARCHIVE:-} != "" ]]; then
+            fail "STATIC_PYTHON_CORE_ARCHIVE is set but $ARCHIVE does not exist"
         else
-            JC_CORE_LOCKED=1 "$HERE/build-core.sh"
+            STATIC_PYTHON_CORE_LOCKED=1 "$HERE/build-core.sh"
         fi
     fi
     if [[ $LOCK != "" ]]; then
@@ -93,8 +98,8 @@ else
     "$PYTHON" -I "$HERE/build-core.py" --objects "$OBJECTS" --clang "$CLANG" --output "$CORE"
 fi
 
-if [[ ${JC_SITE_DIR:-} != "" ]]; then
-    SITE=$JC_SITE_DIR
+if [[ ${JTBL_SITE_DIR:-} != "" ]]; then
+    SITE=$JTBL_SITE_DIR
 else
     SITE=$BUILD/site
     "$PYTHON" -m pip install --disable-pip-version-check --no-compile \
@@ -136,12 +141,12 @@ if [[ $OS == linux ]]; then
     # linked on, so check it rather than ship a surprise.
     glibc=$(objdump -T "$NAME" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)
     glibc=${glibc#GLIBC_}
-    max=${JC_MAX_GLIBC:-2.35}
+    max=${JTBL_MAX_GLIBC:-2.35}
     echo "minimum glibc:  $glibc"
     if [[ $max != any && $(printf '%s\n%s\n' "$glibc" "$max" | sort -V | tail -1) != "$max" ]]; then
         fail "the binary needs glibc $glibc, newer than the allowed $max." \
             "Build on a machine or in a container with an older glibc, or set" \
-            "JC_MAX_GLIBC=$glibc (or JC_MAX_GLIBC=any) to accept it."
+            "JTBL_MAX_GLIBC=$glibc (or JTBL_MAX_GLIBC=any) to accept it."
     fi
 fi
 

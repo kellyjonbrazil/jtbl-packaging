@@ -16,11 +16,14 @@
 # installer, like the RPM and DEB packages.
 #
 # Optional environment variables:
-#   JC_DIST          output folder (default: $HOME/dist)
-#   JC_STATIC_CACHE  where downloads are unpacked (default: $HOME/.cache/jc-static)
-#   JC_SITE_DIR      folder with jtbl and its dependencies already installed for
-#                    Windows; skips the pip step (offline builds, unreleased versions)
-#   JC_NO_MSI        set to 1 to make only the zip archive
+#   JTBL_DIST            output folder (default: $HOME/dist)
+#   STATIC_PYTHON_CACHE  where downloads are unpacked, shared with the other
+#                        projects built this way (default:
+#                        $HOME/.cache/static-python)
+#   JTBL_SITE_DIR        folder with jtbl and its dependencies already
+#                        installed for Windows; skips the pip step (offline
+#                        builds, unreleased versions)
+#   JTBL_NO_MSI          set to 1 to make only the zip archive
 
 set -euo pipefail
 
@@ -35,15 +38,15 @@ WINDOWS_TRIPLE=x86_64-pc-windows-msvc
 
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-DIST=${JC_DIST:-$HOME/dist}
+DIST=${JTBL_DIST:-$HOME/dist}
 # One folder per target, so builds for different targets can run at once.
 BUILD=$HERE/build/$WINDOWS_TRIPLE
 
 # The MSI is written by wixl, from msitools. Check for it before the long part.
-if [[ ${JC_NO_MSI:-} != 1 ]] && ! command -v wixl > /dev/null; then
+if [[ ${JTBL_NO_MSI:-} != 1 ]] && ! command -v wixl > /dev/null; then
     fail "wixl is needed to make the .msi. Install msitools (macOS: brew install" \
         "msitools; Debian/Ubuntu: apt install wixl; Fedora: dnf install msitools)," \
-        "or set JC_NO_MSI=1 to make only the zip."
+        "or set JTBL_NO_MSI=1 to make only the zip."
 fi
 
 # This machine's CPython runs pip and build.py. It must be the same version
@@ -57,8 +60,8 @@ MINGW=$(echo "$MINGW"/llvm-mingw-*)
 rm -rf "$BUILD"
 mkdir -p "$BUILD"
 
-if [[ ${JC_SITE_DIR:-} != "" ]]; then
-    SITE=$JC_SITE_DIR
+if [[ ${JTBL_SITE_DIR:-} != "" ]]; then
+    SITE=$JTBL_SITE_DIR
 else
     # Wheels for Windows: pip resolves the dependencies as on Windows and
     # never compiles anything here.
@@ -100,7 +103,7 @@ fi
 # The checksum of the executable, as for the Linux and macOS binaries.
 (cd "$STAGE" && $SHA256 "$NAME.exe") > "$DIST/$NAME-$VERSION-windows.sha256"
 
-if [[ ${JC_NO_MSI:-} != 1 ]]; then
+if [[ ${JTBL_NO_MSI:-} != 1 ]]; then
     wixl -a x64 -o "$DIST/$NAME-$VERSION.msi" "$BUILD/$NAME.wxs"
     (cd "$DIST" && $SHA256 "$NAME-$VERSION.msi") > "$DIST/$NAME-$VERSION.msi.sha256"
     echo
