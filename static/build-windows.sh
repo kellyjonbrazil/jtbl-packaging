@@ -23,6 +23,8 @@
 #   JTBL_SITE_DIR        folder with jtbl and its dependencies already
 #                        installed for Windows; skips the pip step (offline
 #                        builds, unreleased versions)
+#   JTBL_OPTIMIZE        bytecode optimization level: 2 (default) leaves out
+#                        docstrings, which jtbl does not use; 1 keeps them
 #   JTBL_NO_MSI          set to 1 to make only the zip archive
 
 set -euo pipefail
@@ -75,6 +77,7 @@ fi
 
 "$PYTHON" -I "$HERE/build-windows.py" \
     --version "$VERSION" \
+    --optimize "${JTBL_OPTIMIZE:-2}" \
     --python "$WINDOWS_PYTHON" \
     --mingw "$MINGW" \
     --site "$SITE" \

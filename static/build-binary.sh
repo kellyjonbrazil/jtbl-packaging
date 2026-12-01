@@ -23,6 +23,9 @@
 #   STATIC_PYTHON_CORE_ARCHIVE  Linux only: a core archive made by
 #                               build-core.sh on another machine, if it is not
 #                               in the cache folder
+#   JTBL_OPTIMIZE               bytecode optimization level: 2 (default)
+#                               leaves out docstrings, which jtbl does not
+#                               use; 1 keeps them
 #   JTBL_MAX_GLIBC              Linux only: fail if the binary needs a newer
 #                               glibc than this (default: 2.35, "any" to
 #                               accept whatever results)
@@ -44,6 +47,7 @@ DIST=${JTBL_DIST:-$HOME/dist}
 BUILD=$HERE/build/$TRIPLE
 
 PYTHON=$(fetch python)/python/bin/python3
+OPTIMIZE=${JTBL_OPTIMIZE:-2}
 
 rm -rf "$BUILD"
 mkdir -p "$BUILD"
@@ -113,6 +117,7 @@ fi
     --core "$CORE" \
     --cc "$CC" \
     --source "$SITE" \
+    --optimize "$OPTIMIZE" \
     --run "import jtbl.cli; jtbl.cli.main()" \
     --output "$BUILD/$NAME" \
     --work "$BUILD/work"
