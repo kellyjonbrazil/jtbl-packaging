@@ -122,13 +122,12 @@ the build asks for the new one instead.
 
 On one machine, the same inputs give a byte-for-byte identical binary.
 
-As with the PyOxidizer build, modules have no `__file__`, and the C locale is
-not switched to UTF-8 as `python3` does it: with no `LANG` or `LC_ALL` set,
-output is limited to ASCII. Docstrings are left out, as in the
-PyOxidizer build (`build.py --optimize 2`, see `JTBL_OPTIMIZE`).
-`sys.flags.optimize` still reads 1, because the launcher shared with `jc`
-starts the interpreter at that level; it only affects code compiled while
-jtbl runs, which drops `assert` statements either way.
+As with the PyOxidizer build, modules have no `__file__` and docstrings are
+left out (`build.py --optimize 2`, see `JTBL_OPTIMIZE`). `sys.flags.optimize`
+still reads 1, because the launcher shared with `jc` starts the interpreter
+at that level; it only affects code compiled while jtbl runs, which drops
+`assert` statements either way. In the C or POSIX locale output is UTF-8, as
+with `python3`.
 
 Extension modules that need a large third-party library are left out, as the
 PyOxidizer `no-libraries` filter did on Linux: `_ssl`, `_hashlib`, `_sqlite3`,
