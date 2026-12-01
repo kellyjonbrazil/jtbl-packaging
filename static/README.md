@@ -118,10 +118,9 @@ the build asks for the new one instead.
 
 On one machine, the same inputs give a byte-for-byte identical binary.
 
-As with the PyOxidizer build, modules have no `__file__`, and the C locale is
-not switched to UTF-8 as `python3` does it: with no `LANG` or `LC_ALL` set,
-output is limited to ASCII. Unlike the PyOxidizer build, docstrings are kept
-(optimization level 1, as for `jc`), because the launcher is shared.
+As with the PyOxidizer build, modules have no `__file__`. Unlike it,
+docstrings are kept (optimization level 1, as for `jc`), because the launcher
+is shared, and in the C or POSIX locale output is UTF-8, as with `python3`.
 
 Extension modules that need a large third-party library are left out, as the
 PyOxidizer `no-libraries` filter did on Linux: `_ssl`, `_hashlib`, `_sqlite3`,
